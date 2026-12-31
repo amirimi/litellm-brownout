@@ -231,6 +231,10 @@ the fallback stayed useful.
 
 **If you find brownout useful, please star the repo.** It helps other LiteLLM operators find it.
 
+## Author
+
+LiteLLM Brownout is made by [Amir Karimi](https://amirkarimi.org).
+
 ## License
 
 [MIT][license]
