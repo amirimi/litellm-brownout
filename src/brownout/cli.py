@@ -132,41 +132,99 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _parser() -> argparse.ArgumentParser:
     parser: Final = argparse.ArgumentParser(prog="brownout")
     parser.add_argument(
-        "--version", action="version", version=f"brownout {running_version()}"
+        "--version",
+        action="version",
+        version=f"brownout {running_version()}",
+        help="Show the installed brownout version and exit",
     )
     commands: Final = parser.add_subparsers(dest="command", required=True)
     check_command: Final = commands.add_parser(
         "check", help="Check a gateway config and a manifest against brownout's rules"
     )
-    check_command.add_argument("--gateway-config", required=True, type=Path)
-    check_command.add_argument("--manifest", required=True, type=Path)
-    check_command.add_argument("--gateway")
+    check_command.add_argument(
+        "--gateway-config",
+        required=True,
+        type=Path,
+        help="Path to the gateway config to check",
+    )
+    check_command.add_argument(
+        "--manifest",
+        required=True,
+        type=Path,
+        help="Path to the brownout manifest to check",
+    )
+    check_command.add_argument(
+        "--gateway",
+        help="Gateway base URL; also check live models using BROWNOUT_INIT_KEY",
+    )
     init_command: Final = commands.add_parser(
         "init",
         help="Read a running gateway and prepare a manifest and a gateway config",
     )
-    init_command.add_argument("--gateway", required=True)
-    init_command.add_argument("--gateway-config", required=True, type=Path)
-    init_command.add_argument("--manifest", type=Path)
     init_command.add_argument(
-        "--manifest-out", type=Path, default=Path("brownout.yaml")
-    )
-    init_command.add_argument("--config-out", type=Path)
-    init_command.add_argument(
-        "--plugin-dir", type=Path, default=Path(DEFAULT_PLUGIN_DIR)
+        "--gateway", required=True, help="Base URL of the running gateway to read"
     )
     init_command.add_argument(
-        "--platform", choices=("compose", "helm", "pip"), default="compose"
+        "--gateway-config",
+        required=True,
+        type=Path,
+        help="Path to the gateway config in use",
     )
-    init_command.add_argument("--service")
-    init_command.add_argument("--compose-file", type=Path)
-    init_command.add_argument("--redis-host")
-    init_command.add_argument("--write", action="store_true")
+    init_command.add_argument(
+        "--manifest",
+        type=Path,
+        help="Existing manifest to keep and append missing teams to",
+    )
+    init_command.add_argument(
+        "--manifest-out",
+        type=Path,
+        default=Path("brownout.yaml"),
+        help="Path for the new manifest (default: brownout.yaml)",
+    )
+    init_command.add_argument(
+        "--config-out",
+        type=Path,
+        help="Path for the prepared gateway config (default: input config)",
+    )
+    init_command.add_argument(
+        "--plugin-dir",
+        type=Path,
+        default=Path(DEFAULT_PLUGIN_DIR),
+        help="Directory for the gateway plugin (default: plugins)",
+    )
+    init_command.add_argument(
+        "--platform",
+        choices=("compose", "helm", "pip"),
+        default="compose",
+        help="Gateway deployment method (default: compose)",
+    )
+    init_command.add_argument(
+        "--service",
+        help="Compose service to extend (default: auto-detect LiteLLM service)",
+    )
+    init_command.add_argument(
+        "--compose-file",
+        type=Path,
+        help="Compose file to extend (default: auto-detect in current directory)",
+    )
+    init_command.add_argument(
+        "--redis-host", help="Redis host to use if coordination_redis is not configured"
+    )
+    init_command.add_argument(
+        "--write",
+        action="store_true",
+        help="Write the planned files instead of just printing the changes",
+    )
     plugin_command: Final = commands.add_parser(
         "plugin",
         help="Write the gateway plugin into a folder to mount into LiteLLM's container",
     )
-    plugin_command.add_argument("--dir", type=Path, default=Path(DEFAULT_PLUGIN_DIR))
+    plugin_command.add_argument(
+        "--dir",
+        type=Path,
+        default=Path(DEFAULT_PLUGIN_DIR),
+        help="Directory to write the plugin into (default: plugins)",
+    )
     return parser
 
 
