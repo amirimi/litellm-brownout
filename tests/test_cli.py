@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any, Final
@@ -9,7 +10,7 @@ import pytest
 import yaml
 
 from brownout import plugin_folder
-from brownout.cli import InitOptions, check, init, main
+from brownout.cli import InitOptions, _parser, check, init, main
 from brownout.gateway_api import read_model_groups
 from brownout.inputs import DocumentError
 from brownout.manifest import Manifest
@@ -38,6 +39,29 @@ def test_version_prints_package_version_and_exits_zero(capsys):
     assert (
         capsys.readouterr().out.strip() == f"brownout {plugin_folder.running_version()}"
     )
+
+
+@pytest.mark.parametrize("command", [None, "check", "init", "plugin"])
+def test_help_describes_every_option(command, capsys):
+    parser = _parser()
+    if command is not None:
+        subparsers = next(
+            action
+            for action in parser._actions
+            if isinstance(action, argparse._SubParsersAction)
+        )
+        parser = subparsers.choices[command]
+
+    with pytest.raises(SystemExit) as excinfo:
+        main([command, "--help"] if command else ["--help"])
+    assert excinfo.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+
+    for action in parser._actions:
+        if not action.option_strings:
+            continue
+        assert action.help and action.help != argparse.SUPPRESS, action.option_strings
+        assert " ".join(action.help.split()) in help_text, action.option_strings
 
 
 def test_the_lab_passes_the_check(capsys):
